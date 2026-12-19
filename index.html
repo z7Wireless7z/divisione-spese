@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#EDEEEA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Divisione spese · Simon & Minix</title>
+<meta name="apple-mobile-web-app-title" content="Divisione">
+<title>Divisione in Proporzione</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
 :root{
@@ -290,6 +294,14 @@ h1{font-size:44px;line-height:1.05;margin:8px 0 6px;font-weight:400;}
 
   render();
 })();
+</script>
+<script>
+  // Registra il service worker (serve a installare l'app e farla funzionare offline)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>

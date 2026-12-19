@@ -1,4 +1,4 @@
-# Divisione spese
+# Divisione in Proporzione
 
 App per dividere le spese di casa **in proporzione** ai due stipendi, invece che a metà esatta.
 Chi guadagna di più contribuisce di più, così entrambi sentono lo stesso peso.
@@ -11,20 +11,22 @@ Chi guadagna di più contribuisce di più, così entrambi sentono lo stesso peso
 - Mostra quanto risparmia chi guadagna meno rispetto a una divisione 50/50.
 - Salvataggio automatico sul dispositivo: riaprendola ritrovi stipendi e spese.
 
-## Come si usa
+## Installazione (come un'app vera)
 
-È un singolo file HTML, funziona **offline**, senza internet e senza installare nulla.
+È una **PWA**: pubblicata online si installa sulla home del telefono e funziona offline.
 
-- **Android / computer:** apri `index.html` con un browser (Chrome).
-- **iPhone:** aprilo tramite l'app *Documents (di Readdle)*, perché Safari da solo
-  non esegue bene i file HTML locali.
+1. Attiva **GitHub Pages** su questo repo: *Settings → Pages → Branch `main`, cartella `/ (root)` → Save*.
+2. Apri il link che GitHub genera (es. `https://z7wireless7z.github.io/divisione-spese/`).
+3. Su Android, dal menu di Chrome scegli **"Installa app"** (su iPhone: *Condividi → Aggiungi a Home*).
 
-In alternativa, attivando **GitHub Pages** su questo repo (branch `main`, cartella root),
-l'app diventa un link che si apre in un tocco da qualsiasi telefono.
+Dopo l'installazione resta sul telefono con la sua icona e funziona anche senza rete.
 
 ## File
 
-- `index.html` — l'app completa e autonoma (offline).
+- `index.html` — l'app completa e autonoma.
+- `manifest.webmanifest` — dati dell'app per l'installazione.
+- `sw.js` — service worker, gestisce il funzionamento offline.
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — icone dell'app.
 - `divisione-spese.jsx` — il prototipo originale in React, tenuto come riferimento.
 
 ## Nota sui font
