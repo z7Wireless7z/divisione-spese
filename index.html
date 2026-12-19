@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDEEEA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Divisione spese · Simon & Minix</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+:root{
+  --bg:#EDEEEA; --surface:#FBFBF9; --ink:#1C1F1D; --muted:#6B716D; --hair:#DEDFDA;
+  --aDark:#2B4DFF; --aSoft:#E4E9FF; --bDark:#FF1FA3; --bSoft:#FFE3F2;
+}
+*{box-sizing:border-box;}
+html{height:100%;}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;}
+.tab{font-variant-numeric:tabular-nums;}
+input{font-family:inherit;}
+input:focus-visible{outline:2px solid var(--aDark);outline-offset:2px;}
+.wrap{max-width:680px;margin:0 auto;padding:40px 20px 64px;}
+
+/* Header */
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+h1{font-size:44px;line-height:1.05;margin:8px 0 6px;font-weight:400;}
+.lede{color:var(--muted);font-size:15px;margin:0;max-width:460px;}
+
+/* Salary cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px;}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:18px;}
+.cardA{border-top:3px solid var(--aDark);}
+.cardB{border-top:3px solid var(--bDark);}
+.name{width:100%;border:none;background:transparent;font-weight:600;font-size:14px;padding:0;margin-bottom:12px;}
+.nameA{color:var(--aDark);} .nameB{color:var(--bDark);}
+.salwrap{position:relative;}
+.sal{width:100%;border:none;border-radius:10px;padding:12px 36px 12px 14px;font-size:22px;font-weight:600;color:var(--ink);}
+.salA{background:var(--aSoft);} .salB{background:var(--bSoft);}
+.cur{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;}
+.hint{font-size:11px;color:var(--muted);margin-top:6px;}
+
+/* Balance */
+.balance{background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:22px;margin-top:14px;}
+.balance-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;}
+.bh-label{font-size:13px;color:var(--muted);font-weight:500;}
+.bh-total{font-size:13px;color:var(--muted);}
+.bar{display:flex;height:56px;border-radius:12px;overflow:hidden;background:var(--hair);}
+.bar-seg{display:flex;align-items:center;min-width:0;transition:width .55s cubic-bezier(.4,0,.2,1);}
+.segA{background:var(--aDark);justify-content:flex-start;padding-left:14px;}
+.segB{background:var(--bDark);justify-content:flex-end;padding-right:14px;}
+.seg-pct{color:#fff;font-size:26px;}
+.legend{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;}
+.leg{display:flex;align-items:center;gap:7px;color:var(--muted);}
+.leg.right{flex-direction:row-reverse;text-align:right;}
+.dot{width:9px;height:9px;border-radius:9px;display:inline-block;}
+.pct{color:var(--ink);font-weight:600;}
+@media (prefers-reduced-motion: reduce){.bar-seg{transition:none;}}
+
+/* Expense */
+.expense{margin-top:32px;}
+.exp-title{font-size:26px;margin:0 0 4px;}
+.exp-sub{color:var(--muted);font-size:14px;margin:0 0 16px;}
+.exp-card{background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:20px;}
+.exp-inputs{display:flex;gap:10px;flex-wrap:wrap;}
+.field{border:1px solid var(--hair);background:#fff;border-radius:10px;padding:11px 13px;font-size:15px;color:var(--ink);}
+.field-label{flex:2 1 180px;} .field-amount{flex:1 1 110px;}
+.preview{display:flex;gap:10px;margin-top:14px;}
+.preview:empty{display:none;}
+.chip{flex:1;border-radius:12px;padding:12px 14px;}
+.chipA{background:var(--aSoft);} .chipB{background:var(--bSoft);}
+.chip-name{font-size:12px;font-weight:600;margin-bottom:2px;}
+.chipA .chip-name{color:var(--aDark);} .chipB .chip-name{color:var(--bDark);}
+.chip-amt{font-size:24px;color:var(--ink);}
+.addbtn{margin-top:14px;width:100%;padding:12px 16px;border-radius:12px;border:none;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--hair);color:var(--muted);transition:transform .15s ease;}
+.addbtn.active{background:var(--ink);color:#fff;}
+.addbtn:active{transform:scale(.98);}
+
+/* List */
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;margin-bottom:8px;}
+.row-main{flex:1;min-width:0;}
+.row-label{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-amt{font-size:12px;color:var(--muted);}
+.row-split{text-align:right;font-size:13px;}
+.row-split .a{color:var(--aDark);font-weight:600;}
+.row-split .b{color:var(--bDark);font-weight:600;}
+.row-split .sep{color:var(--muted);margin:0 6px;}
+.del{border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:4px;transition:transform .15s ease;}
+.del:active{transform:scale(.9);}
+.totals{display:flex;gap:10px;margin-top:14px;padding-top:16px;border-top:1px solid var(--hair);}
+.tcard{flex:1;border-radius:14px;padding:16px;}
+.tcardA{background:var(--aSoft);border-left:3px solid var(--aDark);}
+.tcardB{background:var(--bSoft);border-left:3px solid var(--bDark);}
+.t-name{font-size:12px;font-weight:600;}
+.tcardA .t-name{color:var(--aDark);} .tcardB .t-name{color:var(--bDark);}
+.t-amt{font-size:30px;color:var(--ink);margin-top:2px;}
+.sumline{text-align:center;color:var(--muted);font-size:13px;margin-top:10px;}
+.saveline{text-align:center;font-size:13px;margin-top:4px;}
+.saveline .save{color:#2E8B57;font-weight:600;}
+.saveline .muted{color:var(--muted);}
+.listpad{margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="eyebrow">Spese di casa · equilibrio</div>
+    <h1>Dividere in proporzione,<br>non a metà.</h1>
+    <p class="lede">Inserisci i due stipendi: chi guadagna di più contribuisce di più, così ognuno sente lo stesso peso.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card cardA">
+      <input id="nameA" class="name nameA" value="Simon" aria-label="Nome">
+      <div class="salwrap">
+        <input id="salA" class="sal salA" inputmode="decimal" placeholder="0">
+        <span class="cur">€</span>
+      </div>
+      <div class="hint">reddito netto / mese</div>
+    </div>
+    <div class="card cardB">
+      <input id="nameB" class="name nameB" value="Minix" aria-label="Nome">
+      <div class="salwrap">
+        <input id="salB" class="sal salB" inputmode="decimal" placeholder="0">
+        <span class="cur">€</span>
+      </div>
+      <div class="hint">reddito netto / mese</div>
+    </div>
+  </div>
+
+  <div class="balance">
+    <div class="balance-head">
+      <span class="bh-label">La quota di equilibrio</span>
+      <span id="totalLine" class="bh-total tab"></span>
+    </div>
+    <div class="bar">
+      <div id="segA" class="bar-seg segA"></div>
+      <div id="segB" class="bar-seg segB"></div>
+    </div>
+    <div id="legend" class="legend"></div>
+  </div>
+
+  <div class="expense">
+    <h2 class="serif exp-title">Dividi una spesa</h2>
+    <p class="exp-sub">Scrivi l'importo e vedi subito quanto tocca a ciascuno.</p>
+    <div class="exp-card">
+      <div class="exp-inputs">
+        <input id="expLabel" class="field field-label" placeholder="Descrizione (es. affitto, spesa…)">
+        <input id="expAmount" class="field field-amount tab" inputmode="decimal" placeholder="0,00 €">
+      </div>
+      <div id="preview" class="preview"></div>
+      <button id="addBtn" class="addbtn">Aggiungi alla lista</button>
+    </div>
+    <div id="listRegion"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var eur = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+
+  function parseNum(raw){
+    if(raw==null) return 0;
+    var s=String(raw).trim();
+    if(!s) return 0;
+    if(s.indexOf(',')>-1) s=s.replace(/\./g,'').replace(',', '.');
+    s=s.replace(/[^0-9.]/g,'');
+    var parts=s.split('.');
+    if(parts.length>2) s=parts[0]+'.'+parts.slice(1).join('');
+    var n=parseFloat(s);
+    return isNaN(n)?0:n;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g,function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+    });
+  }
+
+  var KEY='divisione-spese';
+  var nextId=1;
+  var state={nameA:'Simon',nameB:'Minix',salA:'',salB:'',expLabel:'',expAmount:'',expenses:[]};
+
+  try{
+    var saved=localStorage.getItem(KEY);
+    if(saved){
+      var o=JSON.parse(saved);
+      state.nameA=o.nameA||'Simon'; state.nameB=o.nameB||'Minix';
+      state.salA=o.salA||''; state.salB=o.salB||'';
+      state.expLabel=o.expLabel||''; state.expAmount=o.expAmount||'';
+      state.expenses=Array.isArray(o.expenses)?o.expenses:[];
+      nextId=state.expenses.reduce(function(m,e){return Math.max(m,e.id);},0)+1;
+    }
+  }catch(e){}
+
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+  function compute(){
+    var a=parseNum(state.salA), b=parseNum(state.salB);
+    var total=a+b, ready=total>0;
+    var pctA=ready?Math.round(a/total*100):50;
+    var pctB=ready?100-pctA:50;
+    return {a:a,b:b,total:total,ready:ready,pctA:pctA,pctB:pctB};
+  }
+
+  function legendHTML(right,color,name,pct){
+    return '<div class="leg'+(right?' right':'')+'"><span class="dot" style="background:'+color+'"></span>'+
+      '<span>'+name+(pct!=null?' <span class="pct">'+pct+'%</span>':'')+'</span></div>';
+  }
+  function chipHTML(side,name,amt){
+    return '<div class="chip chip'+side+'"><div class="chip-name">'+name+'</div>'+
+      '<div class="chip-amt serif tab">'+eur.format(amt)+'</div></div>';
+  }
+
+  function renderList(pctA,pctB){
+    var region=$('listRegion');
+    if(!state.expenses.length){ region.innerHTML=''; return; }
+    var rows='', sum=0, ta=0, tb=0;
+    state.expenses.forEach(function(e){
+      var sA=e.amount*pctA/100, sB=e.amount*pctB/100;
+      sum+=e.amount; ta+=sA; tb+=sB;
+      rows+='<div class="row">'+
+        '<div class="row-main"><div class="row-label">'+esc(e.label)+'</div>'+
+        '<div class="row-amt tab">'+eur.format(e.amount)+'</div></div>'+
+        '<div class="row-split tab"><span class="a">'+eur.format(sA)+'</span>'+
+        '<span class="sep">·</span><span class="b">'+eur.format(sB)+'</span></div>'+
+        '<button class="del" data-id="'+e.id+'" aria-label="Rimuovi">&times;</button></div>';
+    });
+    var foot='<div class="totals">'+
+      '<div class="tcard tcardA"><div class="t-name">'+esc(state.nameA)+' deve</div>'+
+      '<div class="t-amt serif tab">'+eur.format(ta)+'</div></div>'+
+      '<div class="tcard tcardB"><div class="t-name">'+esc(state.nameB)+' deve</div>'+
+      '<div class="t-amt serif tab">'+eur.format(tb)+'</div></div></div>'+
+      '<div class="sumline tab">Totale spese: '+eur.format(sum)+'</div>'+
+      '<div class="saveline tab"><span class="muted">'+esc(state.nameB)+' risparmia </span>'+
+      '<span class="save">'+eur.format(sum/2-tb)+'</span>'+
+      '<span class="muted"> rispetto al 50/50</span></div>';
+    region.innerHTML='<div class="listpad"></div>'+rows+foot;
+    region.querySelectorAll('.del').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var id=parseInt(btn.getAttribute('data-id'),10);
+        state.expenses=state.expenses.filter(function(x){return x.id!==id;});
+        save(); render();
+      });
+    });
+  }
+
+  function render(){
+    var c=compute();
+    $('totalLine').textContent = c.ready ? ('totale '+eur.format(c.total)+'/mese') : 'in attesa dei dati';
+    $('segA').style.width=c.pctA+'%';
+    $('segB').style.width=c.pctB+'%';
+    $('segA').innerHTML=(c.ready&&c.pctA>=16)?'<span class="serif tab seg-pct">'+c.pctA+'%</span>':'';
+    $('segB').innerHTML=(c.ready&&c.pctB>=16)?'<span class="serif tab seg-pct">'+c.pctB+'%</span>':'';
+    $('legend').innerHTML=
+      legendHTML(false,'var(--aDark)',esc(state.nameA),c.ready?c.pctA:null)+
+      legendHTML(true,'var(--bDark)',esc(state.nameB),c.ready?c.pctB:null);
+    var q=parseNum(state.expAmount);
+    if(q>0){
+      $('preview').innerHTML=chipHTML('A',esc(state.nameA),q*c.pctA/100)+chipHTML('B',esc(state.nameB),q*c.pctB/100);
+    } else { $('preview').innerHTML=''; }
+    $('addBtn').classList.toggle('active', q>0);
+    renderList(c.pctA,c.pctB);
+  }
+
+  function addExpense(){
+    var q=parseNum(state.expAmount);
+    if(q<=0) return;
+    state.expenses.push({id:nextId++, label:(state.expLabel.trim()||'Spesa'), amount:q});
+    state.expLabel=''; state.expAmount='';
+    $('expLabel').value=''; $('expAmount').value='';
+    save(); render();
+  }
+
+  // Restore saved values into inputs
+  $('nameA').value=state.nameA; $('nameB').value=state.nameB;
+  $('salA').value=state.salA;   $('salB').value=state.salB;
+  $('expLabel').value=state.expLabel; $('expAmount').value=state.expAmount;
+
+  // Bindings
+  $('nameA').addEventListener('input',function(e){state.nameA=e.target.value;save();render();});
+  $('nameB').addEventListener('input',function(e){state.nameB=e.target.value;save();render();});
+  $('salA').addEventListener('input',function(e){state.salA=e.target.value;save();render();});
+  $('salB').addEventListener('input',function(e){state.salB=e.target.value;save();render();});
+  $('expLabel').addEventListener('input',function(e){state.expLabel=e.target.value;save();});
+  $('expAmount').addEventListener('input',function(e){state.expAmount=e.target.value;save();render();});
+  $('expAmount').addEventListener('keydown',function(e){if(e.key==='Enter')addExpense();});
+  $('addBtn').addEventListener('click',addExpense);
+
+  render();
+})();
+</script>
+</body>
+</html>
