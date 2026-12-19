@@ -120,9 +120,7 @@ export default function App() {
             className="serif"
             style={{ fontSize: 44, lineHeight: 1.05, margin: "8px 0 6px", fontWeight: 400 }}
           >
-            Dividere in proporzione,
-            <br />
-            non a metà.
+            Divisione in Proporzione
           </h1>
           <p style={{ color: C.muted, fontSize: 15, margin: 0, maxWidth: 460 }}>
             Inserisci i due stipendi: chi guadagna di più contribuisce di più,
@@ -261,7 +259,7 @@ export default function App() {
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <input
                 className="ui"
-                placeholder="Descrizione (es. affitto, spesa…)"
+                placeholder="Titolo (es. affitto, spesa…)"
                 value={expLabel}
                 onChange={(e) => setExpLabel(e.target.value)}
                 style={inputStyle(C, { flex: "2 1 180px" })}
